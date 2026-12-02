@@ -4,13 +4,14 @@
 
 ## すぐ使う方法（単一 `.exe` ファイル完結）
 
-ビルド済みの実行ファイルは `dist` フォルダにある **`MDev.exe` 1ファイルのみ**です（外部 `.dll` ファイルや `assets` フォルダの同梱は不要です）：
+ビルド済みの実行ファイルは **`MDev.exe` 1ファイルのみ**です（外部 `.dll` ファイルや `assets` フォルダの同梱は不要です）：
 
-- **単体実行ファイル**: `dist\MDev.exe`（約 1.8 MB）
+- **ダウンロード**: [Releases](https://github.com/gtms-code/mdev/releases/latest) ページの「Assets」から `MDev.exe`（約 1.8 MB）をダウンロードしてください。
   - デスクトップや任意のフォルダへ **`MDev.exe` 単体だけ**をコピー・移動してもそのまま動作します。
+  - 動作には Microsoft Edge WebView2 ランタイムが必要です（Windows 10/11 には通常インストール済み）。
 - コマンドラインから複数のファイルを同時にタブで開くことも可能です：
   ```powershell
-  .\dist\MDev.exe path\to\doc1.md path\to\doc2.md
+  .\MDev.exe path\to\doc1.md path\to\doc2.md
   ```
 - エクスプローラーから複数の `.md` / `.txt` ファイルをまとめて画面へドラッグ＆ドロップすると、一気に別々のタブで開けます。
 
