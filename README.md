@@ -59,3 +59,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 # 自動テスト（文字コード・改行コード・複数タブWebView2描画検証）の実行
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-tests.ps1
 ```
+
+## ライセンス
+
+MDev は [MIT License](LICENSE) で公開しています。
+
+同梱している以下のライブラリは、それぞれのライセンスに従います。
+
+| ライブラリ | ライセンス |
+| :--- | :--- |
+| [markdown-it](https://github.com/markdown-it/markdown-it) 14.1.0 | MIT |
+| [KaTeX](https://github.com/KaTeX/KaTeX) 0.16.11 | MIT |
+| [highlight.js](https://github.com/highlightjs/highlight.js) 11.9.0 | BSD-3-Clause |
+| [Microsoft Edge WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) 1.0.2792.45（`lib` 内の DLL） | Microsoft のライセンス条項 |
