@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDev Markdown Editor</title>
+
+  <!-- Offline Vendor Styles -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link id="hljs-theme-light" rel="stylesheet" href="vendor/highlightjs/hljs-light.min.css" disabled />
+  <link id="hljs-theme-dark" rel="stylesheet" href="vendor/highlightjs/hljs-dark.min.css" />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Windows Notepad-style Top Menu Bar -->
+    <nav id="menubar" class="menubar no-print" role="menubar" aria-label="メニューバー">
+      <!-- File Menu -->
+      <div class="menubar-item" data-menu="file">
+        <button type="button" class="menubar-trigger">ファイル(<span class="mnemonic">F</span>)</button>
+        <div class="menubar-dropdown hidden" role="menu">
+          <button type="button" class="menu-item" data-menu-cmd="newTab"><span>新しいタブ</span><span class="menu-hint">Ctrl+N</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="openFile"><span>開く...</span><span class="menu-hint">Ctrl+O</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="reloadFromDisk" id="menu-cmd-reload"><span>ディスクから再読み込み</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="saveFile"><span>上書き保存</span><span class="menu-hint">Ctrl+S</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="saveFileAs"><span>名前を付けて保存...</span><span class="menu-hint">Ctrl+Shift+S</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="print"><span>印刷 / PDF出力...</span><span class="menu-hint">Ctrl+P</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="closeTab"><span>タブを閉じる</span><span class="menu-hint">Ctrl+W</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="exitApp"><span>終了</span><span class="menu-hint">Alt+F4</span></button>
+        </div>
+      </div>
+
+      <!-- Edit Menu (Notepad style) -->
+      <div class="menubar-item" data-menu="edit">
+        <button type="button" class="menubar-trigger">編集(<span class="mnemonic">E</span>)</button>
+        <div class="menubar-dropdown hidden" role="menu">
+          <button type="button" class="menu-item" data-menu-cmd="undo"><span>元に戻す</span><span class="menu-hint">Ctrl+Z</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="redo"><span>やり直し</span><span class="menu-hint">Ctrl+Y</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="cut" id="menu-cmd-cut"><span>切り取り</span><span class="menu-hint">Ctrl+X</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="copy" id="menu-cmd-copy"><span>コピー</span><span class="menu-hint">Ctrl+C</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="paste"><span>貼り付け</span><span class="menu-hint">Ctrl+V</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="deleteSelection" id="menu-cmd-delete"><span>削除</span><span class="menu-hint">Del</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="openFind"><span>検索...</span><span class="menu-hint">Ctrl+F</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="findNext"><span>次を検索</span><span class="menu-hint">F3</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="findPrev"><span>前を検索</span><span class="menu-hint">Shift+F3</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="openReplace"><span>置換...</span><span class="menu-hint">Ctrl+H</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="openGotoLine"><span>行へ移動...</span><span class="menu-hint">Ctrl+G</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="selectAll"><span>すべて選択</span><span class="menu-hint">Ctrl+A</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="insertDateTime"><span>日付と時刻</span><span class="menu-hint">F5</span></button>
+        </div>
+      </div>
+
+      <!-- Insert Menu -->
+      <div class="menubar-item" data-menu="insert">
+        <button type="button" class="menubar-trigger">挿入(<span class="mnemonic">I</span>)</button>
+        <div class="menubar-dropdown hidden" role="menu">
+          <button type="button" class="menu-item" data-insert="h1"><span>見出し 1 (#)</span></button>
+          <button type="button" class="menu-item" data-insert="h2"><span>見出し 2 (##)</span></button>
+          <button type="button" class="menu-item" data-insert="h3"><span>見出し 3 (###)</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-insert="bold"><span>太字</span><span class="menu-hint">Ctrl+B</span></button>
+          <button type="button" class="menu-item" data-insert="italic"><span>斜体</span><span class="menu-hint">Ctrl+I</span></button>
+          <button type="button" class="menu-item" data-insert="strike"><span>打ち消し線</span></button>
+          <button type="button" class="menu-item" data-insert="link"><span>リンク</span><span class="menu-hint">Ctrl+K</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-insert="inlineCode"><span>インラインコード (`code`)</span></button>
+          <button type="button" class="menu-item" data-insert="codeBlock"><span>コードブロック (```)</span></button>
+          <button type="button" class="menu-item" data-insert="inlineMath"><span>インライン数式 ($...$)</span></button>
+          <button type="button" class="menu-item" data-insert="blockMath"><span>数式ブロック ($$...$$)</span></button>
+          <button type="button" class="menu-item" data-insert="table"><span>表（テーブル）</span></button>
+        </div>
+      </div>
+
+      <!-- View Menu -->
+      <div class="menubar-item" data-menu="view">
+        <button type="button" class="menubar-trigger">表示(<span class="mnemonic">V</span>)</button>
+        <div class="menubar-dropdown hidden" role="menu">
+          <button type="button" class="menu-item" data-menu-view="split"><span id="chk-menu-split">✓ 左右分割表示</span></button>
+          <button type="button" class="menu-item" data-menu-view="editor"><span id="chk-menu-editor">　エディタのみ表示</span></button>
+          <button type="button" class="menu-item" data-menu-view="preview"><span id="chk-menu-preview">　ビューアーのみ表示</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="toggleWrap"><span id="chk-menu-wrap">✓ 右端で折り返す</span></button>
+          <button type="button" class="menu-item" data-menu-cmd="toggleSync"><span id="chk-menu-sync">✓ スクロール同期</span></button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-menu-cmd="toggleTheme"><span>ダーク / ライトモード切替</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Top Toolbar -->
+    <header class="toolbar no-print" role="toolbar" aria-label="ツールバー">
+      <div class="toolbar-group">
+        <button class="tb-btn" data-action="newTab" title="新規タブ作成 (Ctrl+N / Ctrl+T)">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M3.5 1.5A1.5 1.5 0 0 0 2 3v10a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 14 13V5.414a1.5 1.5 0 0 0-.44-1.06L10.647 1.44A1.5 1.5 0 0 0 9.586 1H3.5zm0 1h6v3a1 1 0 0 0 1 1h3v6.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/></svg>
+          <span>新規</span>
+        </button>
+        <button class="tb-btn" data-action="openFile" title="ファイルを開く・複数選択可 (Ctrl+O)">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M1.5 2A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 14.5 4H7.414l-1.5-1.5A1.5 1.5 0 0 0 4.854 2H1.5zM1 3.5a.5.5 0 0 1 .5-.5h3.354a.5.5 0 0 1 .353.146L6.707 4.646A.5.5 0 0 0 7.06 4.793H14.5a.5.5 0 0 1 .5.5v7.207a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9z"/></svg>
+          <span>開く</span>
+        </button>
+        <button class="tb-btn" data-action="saveFile" title="上書き保存 (Ctrl+S)">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4.414a1 1 0 0 0-.293-.707l-2.414-2.414A1 1 0 0 0 11.586 1H2zm2 1h6v3H4V2zm8 12H4V9h8v5z"/></svg>
+          <span>保存</span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Quick Edit Actions -->
+      <div class="toolbar-group">
+        <button class="tb-btn tb-compact" data-menu-cmd="undo" title="元に戻す (Ctrl+Z)">↶</button>
+        <button class="tb-btn tb-compact" data-menu-cmd="redo" title="やり直し (Ctrl+Y)">↷</button>
+        <button class="tb-btn" data-menu-cmd="openFind" title="検索・置換 (Ctrl+F / Ctrl+H)">🔍 検索</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Formatting & Template Assist -->
+      <div class="toolbar-group">
+        <button class="tb-btn tb-compact" data-insert="h1" title="見出し 1 (#) — 再クリックで解除">H1</button>
+        <button class="tb-btn tb-compact" data-insert="h2" title="見出し 2 (##) — 再クリックで解除">H2</button>
+        <button class="tb-btn tb-compact" data-insert="h3" title="見出し 3 (###) — 再クリックで解除">H3</button>
+        <button class="tb-btn tb-compact tb-bold" data-insert="bold" title="太字 (Ctrl+B) — 再実行で解除">B</button>
+        <button class="tb-btn tb-compact tb-italic" data-insert="italic" title="斜体 (Ctrl+I) — 再実行で解除">I</button>
+        <button class="tb-btn tb-compact tb-strike" data-insert="strike" title="打ち消し線 — 再実行で解除">S</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-group">
+        <button class="tb-btn" data-insert="ul" title="箇条書きリスト">・箇条書き</button>
+        <button class="tb-btn" data-insert="task" title="タスクリスト">☑ タスク</button>
+        <button class="tb-btn" data-insert="quote" title="引用 (&gt;)">❝ 引用</button>
+        <button class="tb-btn" data-insert="link" title="リンク挿入 (Ctrl+K)">🔗 リンク</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-group">
+        <button class="tb-btn tb-accent" data-insert="inlineCode" title="インラインコード (`code`)">&lt;/&gt; 行内</button>
+        <button class="tb-btn tb-accent" data-insert="codeBlock" title="コードブロック挿入 (```)">``` コード</button>
+        <button class="tb-btn tb-accent" data-insert="inlineMath" title="インライン数式 ($...$)">$ 数式</button>
+        <button class="tb-btn tb-accent" data-insert="blockMath" title="ブロック数式 ($$...$$)">$$ 数式塊</button>
+        <button class="tb-btn tb-accent" data-insert="table" title="表（テーブル）テンプレート挿入">▦ 表</button>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <!-- View / Sync / Theme Controls -->
+      <div class="toolbar-group">
+        <div class="segmented-control" role="group" aria-label="表示モード">
+          <button class="seg-btn" data-view="editor" title="エディタのみ表示">編集</button>
+          <button class="seg-btn active" data-view="split" title="左右分割表示（左:エディタ / 右:ビューアー）">分割</button>
+          <button class="seg-btn" data-view="preview" title="ビューアーのみ表示">表示</button>
+        </div>
+
+        <button id="btn-sync-scroll" class="tb-btn active-toggle" title="エディタとプレビューのスクロール位置を連動">
+          <span>⇅ 同期</span>
+        </button>
+
+        <button id="btn-theme" class="tb-btn" title="ダークモード / ライトモード切替">
+          <span id="theme-icon">☀️ ライト</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Multi-File Tab Bar -->
+    <nav id="tabbar" class="tabbar no-print" aria-label="開いているファイルのタブ">
+      <div id="tab-list" class="tab-list" role="tablist"></div>
+      <button id="btn-add-tab" class="tab-add-btn" type="button" title="新しいタブを開く (Ctrl+T)">＋</button>
+    </nav>
+
+    <!-- Main Split Workspace -->
+    <main id="workspace" class="workspace view-split">
+      <!-- Left Half: Markdown Code/Text Editor -->
+      <section id="editor-pane" class="pane editor-pane no-print" aria-label="Markdown エディタ">
+        <div class="pane-header">
+          <span class="pane-title">
+            <span id="dirty-dot" class="dirty-dot hidden" title="未保存の変更があります">●</span>
+            <span id="editor-filename">無題.md</span>
+            <span id="editor-filepath" class="pane-filepath"></span>
+          </span>
+          <div class="pane-actions">
+            <label class="wrap-toggle" title="長い行を折り返して表示">
+              <input type="checkbox" id="chk-wrap" checked />
+              <span>折り返し</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Notepad-style Find & Replace Bar -->
+        <div id="find-panel" class="find-panel hidden" role="region" aria-label="検索と置換">
+          <div class="find-row">
+            <button type="button" id="btn-toggle-replace" class="find-icon-btn" title="置換の表示切替 (Ctrl+H)">▸</button>
+            <div class="find-input-wrap">
+              <input type="text" id="find-input" class="find-input" placeholder="検索する文字列..." autocomplete="off" />
+              <span id="find-count" class="find-count">0 件</span>
+            </div>
+            <button type="button" id="btn-match-case" class="find-opt-btn" title="大文字と小文字を区別">Aa</button>
+            <button type="button" id="btn-match-regex" class="find-opt-btn" title="正規表現を使用（^ $ は行単位）">.*</button>
+            <button type="button" id="btn-find-prev" class="find-icon-btn" title="前を検索 (Shift+F3)">↑</button>
+            <button type="button" id="btn-find-next" class="find-icon-btn" title="次を検索 (Enter / F3)">↓</button>
+            <button type="button" id="btn-find-close" class="find-icon-btn" title="閉じる (Esc)">×</button>
+          </div>
+
+          <div id="replace-row" class="find-row replace-row hidden">
+            <span class="find-spacer-icon"></span>
+            <div class="find-input-wrap">
+              <input type="text" id="replace-input" class="find-input" placeholder="置換後の文字列..." autocomplete="off" />
+            </div>
+            <button type="button" id="btn-replace-one" class="find-action-btn" title="現在の一致箇所を置換して次を検索">置換</button>
+            <button type="button" id="btn-replace-all" class="find-action-btn" title="文書内の一致箇所をすべて置換">すべて置換</button>
+          </div>
+        </div>
+
+        <!-- Go To Line Bar -->
+        <div id="goto-panel" class="find-panel hidden" role="region" aria-label="行へ移動">
+          <div class="find-row">
+            <span class="goto-label">行番号へ移動:</span>
+            <input type="number" id="goto-input" class="find-input goto-input" min="1" step="1" placeholder="行番号" />
+            <span id="goto-range" class="find-count">(1 〜 1)</span>
+            <button type="button" id="btn-goto-go" class="find-action-btn">移動</button>
+            <button type="button" id="btn-goto-close" class="find-icon-btn" title="閉じる (Esc)">×</button>
+          </div>
+        </div>
+
+        <div class="editor-container">
+          <div id="line-gutter" class="line-gutter" aria-hidden="true"><div id="line-gutter-inner">1</div></div>
+          <div id="editor-stage" class="editor-stage">
+            <div id="editor-backdrop" class="editor-backdrop hidden" aria-hidden="true"></div>
+            <div id="editor-stack" class="editor-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resizable Splitter -->
+      <div id="splitter" class="splitter no-print" title="ドラッグして左右の幅を調整（ダブルクリックで50:50にリセット）"></div>
+
+      <!-- Right Half: Real-Time Markdown Viewer -->
+      <section id="preview-pane" class="pane preview-pane" aria-label="リアルタイム ビューアー">
+        <div class="pane-header no-print">
+          <span class="pane-title">リアルタイム ビューアー</span>
+          <span id="render-status" class="pane-badge">リアルタイム更新</span>
+        </div>
+        <div id="large-doc-banner" class="large-doc-banner hidden no-print">
+          <span id="large-doc-label">大容量ファイル高速プレビュー中</span>
+          <button type="button" id="btn-render-full" class="large-doc-btn">全文を描画</button>
+        </div>
+        <div id="preview-scroll" class="preview-scroll">
+          <article id="preview-content" class="markdown-body"></article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab Right-Click Context Menu -->
+    <div id="tab-context-menu" class="context-menu hidden no-print" role="menu">
+      <button class="menu-item" data-tab-ctx="close">このタブを閉じる <span class="menu-hint">Ctrl+W</span></button>
+      <button class="menu-item" data-tab-ctx="closeOthers">他のタブをすべて閉じる</button>
+      <button class="menu-item" data-tab-ctx="closeSaved">保存済みのタブを閉じる</button>
+      <div class="menu-divider"></div>
+      <button id="ctx-copy-path" class="menu-item" data-tab-ctx="copyPath">ファイルパスをコピー</button>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden no-print">
+      <div class="drop-box">
+        <div class="drop-title">ファイルをドロップして新しいタブで開く</div>
+        <div class="drop-sub">複数ファイル同時ドロップ対応 ・ UTF-8 / UTF-16 / Shift-JIS / EUC-JP 自動判別</div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar no-print" role="contentinfo">
+      <div class="status-left">
+        <span id="status-file-state" class="status-item status-saved">保存済み</span>
+        <span class="status-sep">|</span>
+        <span id="status-cursor" class="status-item">行 1, 列 1</span>
+        <span class="status-sep">|</span>
+        <span id="status-lines" class="status-item">行数: 1 行</span>
+        <span class="status-sep">|</span>
+        <span id="status-chars" class="status-item">文字数: 0 文字（空白・改行除く: 0）</span>
+      </div>
+
+      <div class="status-right">
+        <!-- Line Ending Selector -->
+        <div class="status-dropdown-wrap">
+          <button id="btn-eol" class="status-btn" title="現在のタブの改行コードを指定（クリックで変更）">
+            改行: <strong id="label-eol">CRLF</strong> ▾
+          </button>
+          <div id="menu-eol" class="status-menu hidden">
+            <div class="menu-header">保存時の改行コードを指定</div>
+            <button class="menu-item" data-eol="CRLF">CRLF <span class="menu-hint">Windows 標準 (\r\n)</span></button>
+            <button class="menu-item" data-eol="LF">LF <span class="menu-hint">Unix / macOS (\n)</span></button>
+            <button class="menu-item" data-eol="CR">CR <span class="menu-hint">旧 Mac (\r)</span></button>
+          </div>
+        </div>
+
+        <!-- Encoding Selector -->
+        <div class="status-dropdown-wrap">
+          <button id="btn-encoding" class="status-btn" title="現在のタブの文字コードを指定（クリックで変更・再読込）">
+            文字コード: <strong id="label-encoding">UTF-8</strong> ▾
+          </button>
+          <div id="menu-encoding" class="status-menu status-menu-wide hidden">
+            <div class="menu-header">保存時の文字コードを指定</div>
+            <button class="menu-item" data-set-enc="UTF-8">UTF-8 <span class="menu-hint">推奨・BOMなし</span></button>
+            <button class="menu-item" data-set-enc="UTF-8 (BOM)">UTF-8 (BOM) <span class="menu-hint">BOM付き</span></button>
+            <button class="menu-item" data-set-enc="UTF-16 LE">UTF-16 LE <span class="menu-hint">Unicode (BOM付き)</span></button>
+            <button class="menu-item" data-set-enc="UTF-16 BE">UTF-16 BE <span class="menu-hint">Big Endian</span></button>
+            <button class="menu-item" data-set-enc="UTF-16 LE (BOMなし)">UTF-16 LE (BOMなし)</button>
+            <button class="menu-item" data-set-enc="UTF-16 BE (BOMなし)">UTF-16 BE (BOMなし)</button>
+            <button class="menu-item" data-set-enc="Shift-JIS">Shift-JIS <span class="menu-hint">日本語 Windows (CP932)</span></button>
+            <button class="menu-item" data-set-enc="EUC-JP">EUC-JP <span class="menu-hint">日本語 UNIX (CP51932)</span></button>
+
+            <div id="reopen-section">
+              <div class="menu-divider"></div>
+              <div class="menu-header">現在のファイルを指定文字コードで開き直す</div>
+              <button class="menu-item" data-reopen-enc="UTF-8">UTF-8 で開き直す</button>
+              <button class="menu-item" data-reopen-enc="UTF-16 LE">UTF-16 LE で開き直す</button>
+              <button class="menu-item" data-reopen-enc="UTF-16 BE">UTF-16 BE で開き直す</button>
+              <button class="menu-item" data-reopen-enc="Shift-JIS">Shift-JIS で開き直す</button>
+              <button class="menu-item" data-reopen-enc="EUC-JP">EUC-JP で開き直す</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Offline Vendor Scripts -->
+  <script src="vendor/markdown-it/markdown-it.min.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/highlightjs/highlight.min.js"></script>
+
+  <!-- App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

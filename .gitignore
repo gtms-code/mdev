@@ -1,0 +1,5 @@
+.cache_downloads/
+.webview2_data/
+tests/bin/
+tests/tmp/
+dist/
